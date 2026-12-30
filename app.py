@@ -43,17 +43,21 @@ def init_db():
             eid = cur.lastrowid
             for q, opts, ans in qs:
                 con.execute("INSERT INTO questions(exam_id,question,options,answer) VALUES(?,?,?,?)",(eid,q,json.dumps(opts,ensure_ascii=False),ans))
-    # Add the 100-question SSC practice set once.
-    if con.execute("SELECT COUNT(*) FROM exams WHERE title=?", ("SSC संयुक्त अभ्यास मॉक टेस्ट – 100 प्रश्न",)).fetchone()[0] == 0:
-        qfile = os.path.join(BASE, "ssc_mock_test_100_questions.json")
+    # Seed BPSC TRE-4 Hindi mock test once, even if other exams already exist.
+    bpsc_title = "BPSC TRE-4 हिंदी विषय अभ्यास टेस्ट – 150 प्रश्न"
+    exists = con.execute("SELECT id FROM exams WHERE title=?", (bpsc_title,)).fetchone()
+    if not exists:
+        qfile = os.path.join(BASE, "bpsc_tre4_hindi_150_questions.json")
         if os.path.exists(qfile):
-            with open(qfile, "r", encoding="utf-8") as f:
-                ssc_questions = json.load(f)
-            cur = con.execute("INSERT INTO exams(title,duration) VALUES(?,?)", ("SSC संयुक्त अभ्यास मॉक टेस्ट – 100 प्रश्न", 60))
-            ssc_exam_id = cur.lastrowid
-            for item in ssc_questions:
-                con.execute("INSERT INTO questions(exam_id,question,options,answer) VALUES(?,?,?,?)",
-                            (ssc_exam_id, item["question"], json.dumps(item["options"], ensure_ascii=False), item["answer"]))
+            with open(qfile, encoding="utf-8") as f:
+                bpsc_questions = json.load(f)
+            cur = con.execute("INSERT INTO exams(title,duration) VALUES(?,?)", (bpsc_title, 150))
+            bpsc_id = cur.lastrowid
+            for item in bpsc_questions:
+                con.execute(
+                    "INSERT INTO questions(exam_id,question,options,answer) VALUES(?,?,?,?)",
+                    (bpsc_id, item["question"], json.dumps(item["options"], ensure_ascii=False), item["answer"])
+                )
     con.commit(); con.close()
 
 def login_required(fn):
@@ -195,6 +199,7 @@ def delete_question(qid):
     else: eid=1
     con.close(); return redirect(url_for("manage_exam",exam_id=eid))
 
+init_db()
+
 if __name__=="__main__":
-    init_db()
     app.run(host="0.0.0.0",port=int(os.environ.get("PORT",5000)),debug=False)
