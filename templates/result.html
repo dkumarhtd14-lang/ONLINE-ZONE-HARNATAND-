@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow"><h2>परीक्षा परिणाम</h2><h1 class="score">{{r.score}} / {{r.total}}</h1><h3>{{r.title}}</h3><p>प्रतिशत: {{(r.score*100/r.total)|round(1)}}%</p><p>जमा करने का समय: {{r.created_at}}</p><a class="btn" href="/my-results">मेरे सभी रिजल्ट</a> <a class="light" href="/">होम</a></section>{% endblock %}
