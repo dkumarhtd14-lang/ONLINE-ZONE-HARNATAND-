@@ -1,1 +1,0 @@
-{% extends "base.html" %}{% block content %}<h2>मेरे परीक्षा परिणाम</h2><div class="tablewrap"><table><tr><th>परीक्षा</th><th>स्कोर</th><th>तिथि</th></tr>{% for r in rows %}<tr><td>{{r.title}}</td><td>{{r.score}} / {{r.total}}</td><td>{{r.created_at}}</td></tr>{% else %}<tr><td colspan="3">अभी कोई परिणाम नहीं।</td></tr>{% endfor %}</table></div>{% endblock %}
